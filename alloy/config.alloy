@@ -1,0 +1,21 @@
+local.file_match "lab_logs" {
+  path_targets = [
+    {"__path__" = "/host/var/log/auth.log",     "job" = "auth",         "host" = "ubuntu-lab"},
+    {"__path__" = "/host/var/log/ufw.log",      "job" = "ufw",          "host" = "ubuntu-lab"},
+    {"__path__" = "/var/log/nginx/access.log",  "job" = "nginx_access", "host" = "ubuntu-lab"},
+    {"__path__" = "/var/log/nginx/error.log",   "job" = "nginx_error",  "host" = "ubuntu-lab"},
+  ]
+  sync_period = "5s"
+}
+
+loki.source.file "lab_logs" {
+  targets       = local.file_match.lab_logs.targets
+  forward_to    = [loki.write.local.receiver]
+  tail_from_end = true
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
